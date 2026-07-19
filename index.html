@@ -114,6 +114,13 @@ nav{
 #clock{color:var(--cyan);}
 .status-pill{border:1px solid var(--border-bright);padding:4px 10px;color:var(--green);display:flex;align-items:center;gap:6px;}
 .status-pill .dot{width:6px;height:6px;background:var(--green);border-radius:50%;}
+.nav-linkedin{
+  display:flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border:1px solid var(--border-bright);
+  color:var(--text-dim);transition:.2s;
+}
+.nav-linkedin:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 10px rgba(77,250,255,0.25);}
+.nav-linkedin svg{width:15px;height:15px;fill:currentColor;}
 .burger{display:none;flex-direction:column;gap:4px;cursor:pointer;}
 .burger span{width:20px;height:2px;background:var(--green);}
 
@@ -149,15 +156,15 @@ section{padding:100px 8vw;position:relative;border-bottom:1px solid var(--border
 .hero-eyebrow::after{content:']';color:var(--text-faint);}
 .glitch-title{
   font-family:var(--display);
-  font-size:clamp(48px,10vw,128px);
-  line-height:0.92;
+  font-size:clamp(28px,5.2vw,72px);
+  line-height:0.95;
   letter-spacing:1px;
   text-transform:uppercase;
   color:var(--text);
   position:relative;
   margin-bottom:6px;
 }
-.glitch-title .line2{color:var(--green);}
+.glitch-title span.line2{color:var(--green);}
 .glitch-title span{position:relative;display:inline-block;}
 .glitch-title span::before,.glitch-title span::after{
   content:attr(data-text);
@@ -317,6 +324,24 @@ section{padding:100px 8vw;position:relative;border-bottom:1px solid var(--border
   color:var(--text);font-family:var(--mono);font-size:13px;
 }
 .term-hint{padding:8px 20px 14px;font-size:10.5px;color:var(--text-faint);font-family:var(--ui);letter-spacing:0.5px;}
+.contact-intro{
+  font-family:var(--ui);font-size:13px;color:var(--text-dim);
+  margin-bottom:18px;max-width:600px;
+}
+.term-chips{
+  display:flex;flex-wrap:wrap;gap:10px;
+  padding:14px 20px;border-top:1px solid var(--border);
+  background:var(--bg-panel-2);
+}
+.chip{
+  font-family:var(--ui);font-size:12px;font-weight:600;letter-spacing:0.5px;
+  color:var(--text);background:var(--bg);
+  border:1px solid var(--border-bright);
+  padding:9px 14px;cursor:pointer;transition:.2s;
+}
+.chip:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(77,250,255,0.2);}
+.chip-highlight{border-color:var(--green);color:var(--green);}
+.chip-highlight:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 12px rgba(57,255,140,0.35);}
 .contact-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px;}
 .contact-links a{
   font-family:var(--ui);font-size:11.5px;letter-spacing:1px;color:var(--text-dim);
@@ -369,6 +394,9 @@ footer{padding:28px 8vw;font-family:var(--ui);font-size:11px;color:var(--text-fa
   <div class="nav-right">
     <div class="status-pill"><span class="dot"></span>ONLINE</div>
     <div id="clock">00:00:00</div>
+    <a class="nav-linkedin" href="https://www.linkedin.com/in/chandru123" target="_blank" rel="noopener" title="LinkedIn">
+      <svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.28 2.38 4.28 5.47v6.27zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+    </a>
   </div>
   <div class="burger" onclick="document.querySelector('.nav-links').classList.toggle('mobile-open')"><span></span><span></span><span></span></div>
 </nav>
@@ -377,15 +405,13 @@ footer{padding:28px 8vw;font-family:var(--ui);font-size:11px;color:var(--text-fa
 <section id="hero">
   <div class="hero-eyebrow">SYSTEM_USER :: SOFTWARE_QA_ENGINEER</div>
   <h1 class="glitch-title">
-    <div><span data-text="CHANDHIRAKUMAR">CHANDHIRAKUMAR</span></div>
-    <div class="line2"><span data-text="T.exe">T.exe</span></div>
+    <div><span data-text="CHANDHIRAKUMAR">CHANDHIRAKUMAR</span> <span class="line2" data-text="T.">T.</span></div>
   </h1>
   <p class="hero-role">Manual &amp; API Testing specialist — 4 years hardening <strong>Healthcare IT / EHR</strong> systems against defects. FHIR R4 validation, RPM/CCM device data integrity, zero critical production escapes.</p>
 
   <div class="terminal">
     <div class="terminal-head"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>&nbsp;&nbsp;whoami.sh — bash</div>
     <div class="terminal-body">
-      <div><span class="prompt">guest@root</span>:<span class="path">~</span>$ ./whoami.sh</div>
       <div id="typed-out"></div>
     </div>
   </div>
@@ -554,18 +580,25 @@ footer{padding:28px 8vw;font-family:var(--ui);font-size:11px;color:var(--text-fa
   <div class="section-tag">MODULE_06 // UPLINK.SOCKET</div>
   <h2 class="section-title reveal">ESTABLISH <span class="accent">CONTACT</span></h2>
 
+  <p class="contact-intro reveal">Click a command below (or type your own) to get in touch — no typing required.</p>
+
   <div id="contact-term" class="reveal">
     <div class="terminal-head"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>&nbsp;&nbsp;contact_shell — bash</div>
     <div id="term-log">
       <div class="term-out">Welcome to CHANDHIRAKUMAR_T contact shell v1.0</div>
-      <div class="term-out">Type <b style="color:var(--cyan)">help</b> to list available commands.</div>
+      <div class="term-out">Click a command chip below, or type <b style="color:var(--cyan)">help</b> and press Enter.</div>
+    </div>
+    <div class="term-chips">
+      <button class="chip" data-cmd="contact">📇 contact</button>
+      <button class="chip" data-cmd="whoami">🧑 whoami</button>
+      <button class="chip" data-cmd="skills">🛠 skills</button>
+      <button class="chip" data-cmd="location">📍 location</button>
+      <button class="chip chip-highlight" data-cmd="sudo hire-me">✅ hire me</button>
     </div>
     <div class="term-input-row">
-      <span class="prompt2">guest@root:~$</span>
-      <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="type a command..." />
+      <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="or type a command and press Enter..." />
     </div>
   </div>
-  <div class="term-hint">TRY: help · whoami · contact · skills · location · sudo hire-me</div>
 
   <div class="contact-links reveal">
     <a href="mailto:chandhirakumar220@gmail.com">✉ chandhirakumar220@gmail.com</a>
@@ -596,7 +629,7 @@ const bootLinesData = [
   {t:"CHECKING DEFECT DENSITY  ................  0 CRITICAL", cls:"warn"},
   {t:"INIT PORTFOLIO INTERFACE ...............  STANDBY", cls:"dim"},
   {t:"", cls:"dim"},
-  {t:"BOOTING CHANDHIRAKUMAR_T.EXE", cls:"ok"},
+  {t:"", cls:"ok"},
 ];
 const bootWrap = document.getElementById('boot-lines');
 const bootBar = document.getElementById('boot-bar');
@@ -743,6 +776,14 @@ termInput.addEventListener('keydown', (e)=>{
 
 /* click anywhere on contact terminal focuses input */
 document.getElementById('contact-term').addEventListener('click', ()=> termInput.focus());
+
+/* command chip buttons */
+document.querySelectorAll('.chip').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    handleCommand(btn.dataset.cmd);
+  });
+});
 
 /* smooth nav active state (simple) */
 document.querySelectorAll('.nav-links a').forEach(link=>{
