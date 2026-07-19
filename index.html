@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHANDHIRAKUMAR_T // QA_ENGINEER.sys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Bebas+Neue&family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060907;
+  --bg-panel:#0b120e;
+  --bg-panel-2:#0e1712;
+  --border:#1c2e22;
+  --border-bright:#2c4a35;
+  --green:#39ff8c;
+  --green-dim:#1e8a52;
+  --cyan:#4dfaff;
+  --amber:#ffb02e;
+  --red:#ff4d5e;
+  --text:#c8e6d4;
+  --text-dim:#5f8a72;
+  --text-faint:#3a5245;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Bebas Neue',sans-serif;
+  --ui:'Oxanium',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--mono);
+  overflow-x:hidden;
+  position:relative;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(57,255,140,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(57,255,140,0.025) 1px, transparent 1px);
+  background-size:38px 38px;
+  pointer-events:none;
+  z-index:1;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0.12) 0px,rgba(0,0,0,0.12) 1px,transparent 1px,transparent 3px);
+  pointer-events:none;
+  z-index:9999;
+  mix-blend-mode:overlay;
+  opacity:0.4;
+}
+::selection{background:var(--green);color:#000;}
+a{color:inherit;text-decoration:none;}
+::-webkit-scrollbar{width:9px;}
+::-webkit-scrollbar-track{background:var(--bg-panel);}
+::-webkit-scrollbar-thumb{background:var(--green-dim);}
+
+/* ===== BIOS BOOT SCREEN ===== */
+#boot{
+  position:fixed;inset:0;z-index:10000;
+  background:#000;color:var(--green);
+  font-family:var(--mono);
+  padding:40px 50px;
+  font-size:13px;
+  line-height:1.65;
+  overflow:hidden;
+}
+#boot .boot-line{opacity:0;white-space:pre-wrap;}
+#boot .boot-line.ok{color:var(--green);}
+#boot .boot-line.warn{color:var(--amber);}
+#boot .boot-line.dim{color:var(--text-dim);}
+#boot-bar-wrap{margin-top:18px;width:340px;border:1px solid var(--border-bright);height:14px;position:relative;}
+#boot-bar{height:100%;width:0%;background:var(--green);box-shadow:0 0 12px var(--green);}
+#boot-skip{
+  position:absolute;bottom:34px;right:44px;
+  font-family:var(--ui);font-size:11px;letter-spacing:2px;
+  color:var(--text-dim);border:1px solid var(--border);
+  padding:8px 14px;cursor:pointer;background:transparent;
+}
+#boot-skip:hover{color:var(--green);border-color:var(--green);}
+#boot.fade-out{animation:bootFade .5s ease forwards;}
+@keyframes bootFade{to{opacity:0;visibility:hidden;}}
+.cursor-blink{display:inline-block;width:8px;height:14px;background:var(--green);margin-left:4px;animation:blink 1s step-end infinite;vertical-align:middle;}
+@keyframes blink{50%{opacity:0;}}
+
+/* ===== MAIN APP (hidden until boot done) ===== */
+#app{opacity:0;position:relative;z-index:2;}
+#app.ready{opacity:1;transition:opacity .6s ease;}
+
+/* ===== NAVBAR ===== */
+nav{
+  position:sticky;top:0;z-index:500;
+  background:rgba(6,9,7,0.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:54px;
+}
+.nav-left{display:flex;align-items:center;gap:10px;}
+.nav-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.nav-logo{font-family:var(--ui);font-weight:700;letter-spacing:2px;font-size:14px;color:var(--text);}
+.nav-logo span{color:var(--green);}
+.nav-links{display:flex;gap:26px;font-family:var(--ui);font-size:12px;letter-spacing:1.5px;color:var(--text-dim);}
+.nav-links a{position:relative;padding:4px 0;transition:color .2s;}
+.nav-links a::before{content:'./';color:var(--text-faint);}
+.nav-links a:hover{color:var(--green);}
+.nav-right{display:flex;align-items:center;gap:18px;font-family:var(--ui);font-size:11px;color:var(--text-dim);letter-spacing:1px;}
+#clock{color:var(--cyan);}
+.status-pill{border:1px solid var(--border-bright);padding:4px 10px;color:var(--green);display:flex;align-items:center;gap:6px;}
+.status-pill .dot{width:6px;height:6px;background:var(--green);border-radius:50%;}
+.burger{display:none;flex-direction:column;gap:4px;cursor:pointer;}
+.burger span{width:20px;height:2px;background:var(--green);}
+
+/* ===== SECTION SHELL ===== */
+section{padding:100px 8vw;position:relative;border-bottom:1px solid var(--border);}
+.section-tag{
+  font-family:var(--ui);font-size:11px;letter-spacing:4px;color:var(--text-dim);
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.section-tag::before{content:'';width:26px;height:1px;background:var(--green-dim);}
+.section-title{
+  font-family:var(--display);
+  font-size:clamp(34px,5vw,64px);
+  letter-spacing:2px;
+  color:var(--text);
+  text-transform:uppercase;
+  margin-bottom:40px;
+}
+.section-title .accent{color:var(--green);}
+
+/* ===== HERO ===== */
+#hero{
+  min-height:92vh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding-top:60px;
+  position:relative;
+}
+.hero-eyebrow{
+  font-family:var(--ui);font-size:12px;letter-spacing:3px;color:var(--amber);
+  margin-bottom:18px;display:flex;align-items:center;gap:10px;
+}
+.hero-eyebrow::before{content:'[';color:var(--text-faint);}
+.hero-eyebrow::after{content:']';color:var(--text-faint);}
+.glitch-title{
+  font-family:var(--display);
+  font-size:clamp(48px,10vw,128px);
+  line-height:0.92;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--text);
+  position:relative;
+  margin-bottom:6px;
+}
+.glitch-title .line2{color:var(--green);}
+.glitch-title span{position:relative;display:inline-block;}
+.glitch-title span::before,.glitch-title span::after{
+  content:attr(data-text);
+  position:absolute;left:0;top:0;width:100%;
+  overflow:hidden;
+}
+.glitch-title span::before{
+  color:var(--cyan);
+  clip-path:inset(0 0 0 0);
+  animation:glitchTop 4.5s infinite linear;
+}
+.glitch-title span::after{
+  color:var(--red);
+  clip-path:inset(0 0 0 0);
+  animation:glitchBot 4.5s infinite linear;
+}
+@keyframes glitchTop{
+  0%,89%,100%{clip-path:inset(0 0 100% 0);transform:translate(0,0);}
+  90%{clip-path:inset(0 0 60% 0);transform:translate(-3px,-1px);}
+  92%{clip-path:inset(30% 0 30% 0);transform:translate(3px,1px);}
+  94%{clip-path:inset(60% 0 0 0);transform:translate(-2px,0);}
+  96%{clip-path:inset(0 0 100% 0);}
+}
+@keyframes glitchBot{
+  0%,88%,100%{clip-path:inset(100% 0 0 0);transform:translate(0,0);}
+  91%{clip-path:inset(60% 0 0 0);transform:translate(3px,1px);}
+  93%{clip-path:inset(20% 0 50% 0);transform:translate(-3px,-1px);}
+  95%{clip-path:inset(0 0 70% 0);transform:translate(2px,0);}
+  97%{clip-path:inset(100% 0 0 0);}
+}
+.hero-role{
+  font-family:var(--ui);font-weight:600;font-size:clamp(14px,2vw,20px);
+  color:var(--text-dim);letter-spacing:1px;margin:22px 0 34px;max-width:680px;
+}
+.hero-role strong{color:var(--cyan);font-weight:600;}
+
+.terminal{
+  background:var(--bg-panel);
+  border:1px solid var(--border-bright);
+  max-width:640px;
+  box-shadow:0 0 40px rgba(57,255,140,0.05), inset 0 0 60px rgba(0,0,0,0.4);
+}
+.terminal-head{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 14px;border-bottom:1px solid var(--border);
+  background:var(--bg-panel-2);
+  font-family:var(--ui);font-size:11px;color:var(--text-dim);letter-spacing:1px;
+}
+.terminal-head .tdot{width:10px;height:10px;border-radius:50%;}
+.tdot.r{background:#ff5f56;}
+.tdot.y{background:#ffbd2e;}
+.tdot.g{background:#27c93f;}
+.terminal-body{padding:18px 20px;font-size:14px;line-height:1.9;min-height:150px;}
+.terminal-body .prompt{color:var(--green);}
+.terminal-body .path{color:var(--cyan);}
+#typed-out{color:var(--text);white-space:pre-wrap;}
+.hero-stats{display:flex;gap:34px;margin-top:44px;flex-wrap:wrap;}
+.hstat{font-family:var(--ui);}
+.hstat .num{font-family:var(--display);font-size:34px;color:var(--green);letter-spacing:1px;}
+.hstat .lbl{font-size:10px;letter-spacing:2px;color:var(--text-dim);}
+.scroll-cue{
+  position:absolute;bottom:18px;left:8vw;
+  font-family:var(--ui);font-size:10px;letter-spacing:3px;color:var(--text-faint);
+  display:flex;align-items:center;gap:8px;
+}
+.scroll-cue .bar{width:1px;height:26px;background:linear-gradient(var(--green),transparent);animation:scrollcue 1.6s infinite;}
+@keyframes scrollcue{0%{transform:translateY(0);opacity:1;}100%{transform:translateY(14px);opacity:0;}}
+
+/* ===== SKILLS ===== */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);}
+.skill-card{background:var(--bg-panel);padding:22px 22px 24px;}
+.skill-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+.skill-name{font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:1px;color:var(--text);}
+.skill-pct{font-family:var(--mono);font-size:12px;color:var(--green);}
+.skill-bar-track{height:6px;background:var(--bg);border:1px solid var(--border-bright);margin-bottom:12px;position:relative;overflow:hidden;}
+.skill-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green));width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 8px var(--green);}
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.skill-tags span{
+  font-size:10px;font-family:var(--ui);letter-spacing:0.5px;
+  border:1px solid var(--border-bright);color:var(--text-dim);padding:3px 7px;
+}
+
+/* ===== EXPERIENCE TIMELINE ===== */
+.timeline{position:relative;max-width:900px;margin-left:10px;}
+.timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--green),var(--border) 90%);}
+.tl-item{position:relative;padding-left:44px;margin-bottom:52px;}
+.tl-item:last-child{margin-bottom:0;}
+.tl-dot{
+  position:absolute;left:0;top:4px;width:16px;height:16px;border:2px solid var(--green);
+  background:var(--bg);border-radius:50%;
+}
+.tl-dot::after{content:'';position:absolute;inset:3px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green);}
+.tl-meta{font-family:var(--ui);font-size:11px;letter-spacing:2px;color:var(--amber);margin-bottom:6px;}
+.tl-role{font-family:var(--display);font-size:26px;letter-spacing:1px;color:var(--text);text-transform:uppercase;}
+.tl-org{font-family:var(--ui);font-size:13px;color:var(--cyan);margin-bottom:14px;}
+.tl-log{
+  background:var(--bg-panel);border:1px solid var(--border);
+  padding:16px 18px;font-size:13px;line-height:1.85;color:var(--text-dim);
+}
+.tl-log li{list-style:none;position:relative;padding-left:20px;margin-bottom:4px;}
+.tl-log li::before{content:'>';position:absolute;left:0;color:var(--green-dim);}
+.tl-log li:last-child{margin-bottom:0;}
+.tl-log li b{color:var(--text);font-weight:500;}
+
+/* ===== PROJECTS ===== */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;}
+.proj-card{
+  background:var(--bg-panel);border:1px solid var(--border);
+  padding:26px;position:relative;transition:border-color .25s, transform .25s;
+  cursor:default;
+}
+.proj-card:hover{border-color:var(--green-dim);transform:translateY(-4px);}
+.proj-num{font-family:var(--display);font-size:13px;color:var(--text-faint);letter-spacing:2px;margin-bottom:10px;}
+.proj-title{font-family:var(--ui);font-weight:700;font-size:16px;color:var(--text);margin-bottom:10px;letter-spacing:0.5px;}
+.proj-desc{font-size:12.5px;color:var(--text-dim);line-height:1.75;margin-bottom:16px;}
+.proj-stack{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.proj-stack span{font-size:10px;font-family:var(--ui);color:var(--cyan);border:1px solid rgba(77,250,255,0.25);padding:3px 8px;}
+.proj-result{font-size:11px;font-family:var(--mono);color:var(--green);border-top:1px dashed var(--border-bright);padding-top:12px;}
+.proj-result::before{content:'RESULT :: ';color:var(--text-faint);}
+
+/* ===== CERTS ===== */
+.cert-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.cert-chip{
+  border:1px solid var(--border-bright);background:var(--bg-panel);
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--ui);font-size:12px;
+}
+.cert-chip .cname{color:var(--text);}
+.cert-chip .cdate{color:var(--text-dim);font-size:10px;}
+.cert-chip .badge{color:var(--amber);font-size:14px;}
+
+/* ===== EDUCATION ===== */
+.edu-list{max-width:820px;}
+.edu-row{display:flex;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px dashed var(--border);font-family:var(--ui);}
+.edu-row:last-child{border-bottom:none;}
+.edu-name{color:var(--text);font-size:13.5px;}
+.edu-school{color:var(--text-dim);font-size:11.5px;margin-top:3px;}
+.edu-date{color:var(--green);font-size:11px;white-space:nowrap;}
+
+/* ===== CONTACT TERMINAL ===== */
+#contact-term{
+  background:var(--bg-panel);border:1px solid var(--border-bright);
+  max-width:760px;box-shadow:0 0 50px rgba(57,255,140,0.05);
+}
+#term-log{padding:18px 20px;font-size:13px;line-height:1.85;height:260px;overflow-y:auto;}
+#term-log div{margin-bottom:4px;}
+.term-out{color:var(--text-dim);}
+.term-cmd-echo{color:var(--text);}
+.term-cmd-echo::before{content:'guest@chandru-portfolio:~$ ';color:var(--green);}
+.term-input-row{
+  display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);
+  padding:12px 20px;background:var(--bg-panel-2);
+}
+.term-input-row .prompt2{color:var(--green);font-size:13px;white-space:nowrap;}
+#term-input{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-family:var(--mono);font-size:13px;
+}
+.term-hint{padding:8px 20px 14px;font-size:10.5px;color:var(--text-faint);font-family:var(--ui);letter-spacing:0.5px;}
+.contact-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px;}
+.contact-links a{
+  font-family:var(--ui);font-size:11.5px;letter-spacing:1px;color:var(--text-dim);
+  border:1px solid var(--border-bright);padding:10px 16px;transition:.2s;
+}
+.contact-links a:hover{color:var(--green);border-color:var(--green);}
+
+footer{padding:28px 8vw;font-family:var(--ui);font-size:11px;color:var(--text-faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease, transform .7s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+@media (max-width:760px){
+  .nav-links{display:none;}
+  .burger{display:flex;}
+  section{padding:70px 6vw;}
+  .hero-stats{gap:22px;}
+  #term-log{height:200px;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== BIOS BOOT ===================== -->
+<div id="boot">
+  <div id="boot-lines"></div>
+  <div id="boot-bar-wrap"><div id="boot-bar"></div></div>
+  <button id="boot-skip">SKIP [ESC]</button>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+
+<nav>
+  <div class="nav-left">
+    <div class="nav-dot"></div>
+    <div class="nav-logo">CHANDHIRAKUMAR<span>.sys</span></div>
+  </div>
+  <div class="nav-links">
+    <a href="#hero">home</a>
+    <a href="#skills">skills</a>
+    <a href="#experience">experience</a>
+    <a href="#projects">projects</a>
+    <a href="#education">education</a>
+    <a href="#contact">contact</a>
+  </div>
+  <div class="nav-right">
+    <div class="status-pill"><span class="dot"></span>ONLINE</div>
+    <div id="clock">00:00:00</div>
+  </div>
+  <div class="burger" onclick="document.querySelector('.nav-links').classList.toggle('mobile-open')"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<section id="hero">
+  <div class="hero-eyebrow">SYSTEM_USER :: SOFTWARE_QA_ENGINEER</div>
+  <h1 class="glitch-title">
+    <div><span data-text="CHANDHIRAKUMAR">CHANDHIRAKUMAR</span></div>
+    <div class="line2"><span data-text="T.exe">T.exe</span></div>
+  </h1>
+  <p class="hero-role">Manual &amp; API Testing specialist — 4 years hardening <strong>Healthcare IT / EHR</strong> systems against defects. FHIR R4 validation, RPM/CCM device data integrity, zero critical production escapes.</p>
+
+  <div class="terminal">
+    <div class="terminal-head"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>&nbsp;&nbsp;whoami.sh — bash</div>
+    <div class="terminal-body">
+      <div><span class="prompt">guest@root</span>:<span class="path">~</span>$ ./whoami.sh</div>
+      <div id="typed-out"></div>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hstat"><div class="num">100+</div><div class="lbl">TEST CASES EXECUTED</div></div>
+    <div class="hstat"><div class="num">40+</div><div class="lbl">DEFECTS IDENTIFIED</div></div>
+    <div class="hstat"><div class="num">0</div><div class="lbl">CRITICAL ESCAPES</div></div>
+    <div class="hstat"><div class="num">4YR</div><div class="lbl">HEALTHCARE IT</div></div>
+  </div>
+
+  <div class="scroll-cue"><div class="bar"></div>SCROLL</div>
+</section>
+
+<!-- ===================== SKILLS ===================== -->
+<section id="skills">
+  <div class="section-tag">MODULE_02 // CAPABILITIES.DLL</div>
+  <h2 class="section-title reveal">CORE <span class="accent">SKILLS</span></h2>
+
+  <div class="skills-grid reveal">
+    <div class="skill-card">
+      <div class="skill-head"><span class="skill-name">MANUAL TESTING</span><span class="skill-pct">95%</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill" data-fill="95"></div></div>
+      <div class="skill-tags"><span>Functional</span><span>Regression</span><span>Smoke</span><span>Sanity</span><span>UAT</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><span class="skill-name">API TESTING</span><span class="skill-pct">92%</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill" data-fill="92"></div></div>
+      <div class="skill-tags"><span>Postman</span><span>JSON Validation</span><span>HTTP Status</span><span>Schema</span><span>REST</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><span class="skill-name">HEALTHCARE STANDARDS</span><span class="skill-pct">90%</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill" data-fill="90"></div></div>
+      <div class="skill-tags"><span>HL7 FHIR R4</span><span>US Core IG</span><span>HIPAA</span><span>EHR</span><span>Interoperability</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><span class="skill-name">CLINICAL PROGRAMS</span><span class="skill-pct">88%</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill" data-fill="88"></div></div>
+      <div class="skill-tags"><span>RPM</span><span>CCM</span><span>AWV</span><span>CPM</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><span class="skill-name">METHODOLOGY</span><span class="skill-pct">93%</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill" data-fill="93"></div></div>
+      <div class="skill-tags"><span>SDLC</span><span>STLC</span><span>Agile/Scrum</span><span>Defect Lifecycle</span><span>RCA</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-head"><span class="skill-name">AUTOMATION (BASIC)</span><span class="skill-pct">65%</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill" data-fill="65"></div></div>
+      <div class="skill-tags"><span>Selenium WebDriver</span><span>Playwright</span><span>Java</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EXPERIENCE ===================== -->
+<section id="experience">
+  <div class="section-tag">MODULE_03 // EXEC_LOG.TXT</div>
+  <h2 class="section-title reveal">EXPERIENCE <span class="accent">TIMELINE</span></h2>
+
+  <div class="timeline reveal">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-meta">JUNE 2022 — PRESENT</div>
+      <div class="tl-role">Quality Assurance Analyst</div>
+      <div class="tl-org">Humworld Solutions Pvt Ltd, Chennai, Tamil Nadu</div>
+      <ul class="tl-log">
+        <li>Developed and deployed detailed test scenarios from business requirements — identified <b>40+ significant defects</b> before release.</li>
+        <li>Executed <b>100+ test cases</b>, improving overall application reliability.</li>
+        <li>Performed API testing with <b>Postman</b> and UI automation using <b>Selenium WebDriver</b> on FHIR-based healthcare applications.</li>
+        <li>Validated FHIR resources — <b>Patient, Observation (Vitals), Practitioner</b> — for data accuracy.</li>
+        <li>Ran regression, smoke, and functional testing cycles across multiple releases.</li>
+        <li>Conducted end-to-end testing of clinical workflows, including care plans and questionnaires.</li>
+        <li>Collaborated with developers in Agile sprints; performed cross-platform usability testing on Windows, Android, iOS.</li>
+      </ul>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-meta">JAN 2022 — APR 2022</div>
+      <div class="tl-role">Junior Software Trainee (Internship)</div>
+      <div class="tl-org">SBL IT Solutions</div>
+      <ul class="tl-log">
+        <li>Gained hands-on exposure to <b>Java &amp; J2EE</b> — foundation for reading/debugging Selenium scripts.</li>
+        <li>Learned <b>SDLC</b> concepts, coding standards, and collaborative dev workflows.</li>
+        <li>Built basic web pages with HTML/CSS to sharpen front-end literacy for precise UI defect reports.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROJECTS ===================== -->
+<section id="projects">
+  <div class="section-tag">MODULE_04 // PROJECTS.DIR</div>
+  <h2 class="section-title reveal">SELECTED <span class="accent">PROJECTS</span></h2>
+
+  <div class="projects-grid reveal">
+    <div class="proj-card">
+      <div class="proj-num">PROC_01</div>
+      <div class="proj-title">HumHealth — RPM &amp; CCM Platform</div>
+      <div class="proj-desc">Medicare-grade platform for Remote Patient Monitoring, Chronic Care Management, Annual Wellness Visits &amp; Chronic Pain Management programs across real patient populations.</div>
+      <div class="proj-stack"><span>FHIR R4</span><span>Postman</span><span>RPM</span><span>CCM</span><span>Agile</span></div>
+      <div class="proj-result">100+ cases executed · 40+ defects found · 0 critical escapes</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-num">PROC_02</div>
+      <div class="proj-title">RPM — IoT Device Data Validation</div>
+      <div class="proj-desc">Validated vital readings from BP monitors, pulse oximeters, weight scales &amp; glucometers across the full device → gateway → backend → app data flow.</div>
+      <div class="proj-stack"><span>Integration Testing</span><span>Device Sync</span><span>API Validation</span></div>
+      <div class="proj-result">End-to-end data integrity confirmed across device onboarding &amp; sync</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-num">PROC_03</div>
+      <div class="proj-title">Digital Care Plan Management</div>
+      <div class="proj-desc">Tested clinical care-plan module for creating, assigning &amp; tracking patient goals — diagnosis mapping, service scheduling, progress tracking.</div>
+      <div class="proj-stack"><span>FHIR CarePlan</span><span>FHIR Goal</span><span>Regression</span></div>
+      <div class="proj-result">Full defect lifecycle tracked across multiple sprint releases</div>
+    </div>
+
+    <div class="proj-card">
+      <div class="proj-num">PROC_04</div>
+      <div class="proj-title">Healthcare Interoperability — FHIR API</div>
+      <div class="proj-desc">Validated Patient, Encounter &amp; Observation resource APIs against the US Core Implementation Guide for cardinality &amp; data-type correctness.</div>
+      <div class="proj-stack"><span>HL7 FHIR</span><span>US Core</span><span>HIPAA</span><span>JSON</span></div>
+      <div class="proj-result">Interoperability gaps identified &amp; raised with payload evidence</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EDUCATION + CERTS ===================== -->
+<section id="education">
+  <div class="section-tag">MODULE_05 // CREDENTIALS.CFG</div>
+  <h2 class="section-title reveal">EDUCATION <span class="accent">&amp; CERTS</span></h2>
+
+  <div class="edu-list reveal" style="margin-bottom:56px;">
+    <div class="edu-row">
+      <div><div class="edu-name">Bachelor of Computer Applications (BCA), Computer Programming</div><div class="edu-school">Sri Kaliswari College, India</div></div>
+      <div class="edu-date">APR 2016</div>
+    </div>
+    <div class="edu-row">
+      <div><div class="edu-name">Computer Operator Programming Assistant</div><div class="edu-school">Jivana Jyoti ITC, Chennai</div></div>
+      <div class="edu-date">JAN 2012</div>
+    </div>
+    <div class="edu-row">
+      <div><div class="edu-name">Higher Secondary Certificate (HSC), Computer Science</div><div class="edu-school">Government Higher Secondary School, Vembakkottai</div></div>
+      <div class="edu-date">JAN 2011</div>
+    </div>
+    <div class="edu-row">
+      <div><div class="edu-name">Diploma in Computer Technology &amp; Teacher Training</div><div class="edu-school">T Job Computer Education, Sivakasi</div></div>
+      <div class="edu-date">JAN 2008</div>
+    </div>
+  </div>
+
+  <div class="cert-row reveal">
+    <div class="cert-chip"><div><div class="cname">HL7 FHIR Mastery</div><div class="cdate">Udemy · Aug 2024</div></div><div class="badge">◆</div></div>
+    <div class="cert-chip"><div><div class="cname">Electronic Health Records</div><div class="cdate">Udemy · Sep 2024</div></div><div class="badge">◆</div></div>
+    <div class="cert-chip"><div><div class="cname">Health Care IT Decoded</div><div class="cdate">Udemy · Sep 2024</div></div><div class="badge">◆</div></div>
+    <div class="cert-chip"><div><div class="cname">Software Manual Testing</div><div class="cdate">Udemy · Mar 2025</div></div><div class="badge">◆</div></div>
+    <div class="cert-chip"><div><div class="cname">HIPAA for Business Associates</div><div class="cdate">Jul 2022</div></div><div class="badge">◆</div></div>
+    <div class="cert-chip"><div><div class="cname">Junior Software Trainee Certification</div><div class="cdate">Mar 2022</div></div><div class="badge">◆</div></div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section id="contact">
+  <div class="section-tag">MODULE_06 // UPLINK.SOCKET</div>
+  <h2 class="section-title reveal">ESTABLISH <span class="accent">CONTACT</span></h2>
+
+  <div id="contact-term" class="reveal">
+    <div class="terminal-head"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>&nbsp;&nbsp;contact_shell — bash</div>
+    <div id="term-log">
+      <div class="term-out">Welcome to CHANDHIRAKUMAR_T contact shell v1.0</div>
+      <div class="term-out">Type <b style="color:var(--cyan)">help</b> to list available commands.</div>
+    </div>
+    <div class="term-input-row">
+      <span class="prompt2">guest@root:~$</span>
+      <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="type a command..." />
+    </div>
+  </div>
+  <div class="term-hint">TRY: help · whoami · contact · skills · location · sudo hire-me</div>
+
+  <div class="contact-links reveal">
+    <a href="mailto:chandhirakumar220@gmail.com">✉ chandhirakumar220@gmail.com</a>
+    <a href="tel:8807661636">☎ 8807661636</a>
+    <a href="https://www.linkedin.com/in/chandru123" target="_blank" rel="noopener">⚡ linkedin.com/in/chandru123</a>
+    <a href="#">📍 Sivakasi, Tamil Nadu 626131</a>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 CHANDHIRAKUMAR_T — ALL SYSTEMS NOMINAL</div>
+  <div>BUILD v1.0.0 · COMPILED FOR HEALTHCARE_QA</div>
+</footer>
+
+</div><!-- /#app -->
+
+<script>
+/* ============ BIOS BOOT SEQUENCE ============ */
+const bootLinesData = [
+  {t:"AMI BIOS (C) CHANDHIRAKUMAR-QA SYSTEMS", cls:"dim"},
+  {t:"CPU: HUMAN-QA-CORE @ 4.0GHz  ..........  DETECTED", cls:"ok"},
+  {t:"MEM TEST: 4096MB EXPERIENCE  ...........  OK", cls:"ok"},
+  {t:"LOADING MODULE: MANUAL_TESTING.SYS  ....  OK", cls:"ok"},
+  {t:"LOADING MODULE: API_TESTING.SYS  .......  OK", cls:"ok"},
+  {t:"LOADING MODULE: FHIR_R4_VALIDATOR.SYS  ..  OK", cls:"ok"},
+  {t:"LOADING MODULE: HIPAA_COMPLIANCE.SYS  ...  OK", cls:"ok"},
+  {t:"MOUNTING DRIVE: /HEALTHCARE_IT  .........  OK", cls:"ok"},
+  {t:"CHECKING DEFECT DENSITY  ................  0 CRITICAL", cls:"warn"},
+  {t:"INIT PORTFOLIO INTERFACE ...............  STANDBY", cls:"dim"},
+  {t:"", cls:"dim"},
+  {t:"BOOTING CHANDHIRAKUMAR_T.EXE", cls:"ok"},
+];
+const bootWrap = document.getElementById('boot-lines');
+const bootBar = document.getElementById('boot-bar');
+const bootEl = document.getElementById('boot');
+const app = document.getElementById('app');
+let bootDone = false;
+
+function finishBoot(){
+  if(bootDone) return;
+  bootDone = true;
+  bootEl.classList.add('fade-out');
+  app.classList.add('ready');
+  setTimeout(()=>{ bootEl.style.display='none'; startTyping(); },550);
+}
+
+function runBoot(){
+  let delay = 120;
+  bootLinesData.forEach((line,i)=>{
+    const div = document.createElement('div');
+    div.className = 'boot-line ' + line.cls;
+    div.textContent = line.t;
+    bootWrap.appendChild(div);
+    setTimeout(()=>{
+      div.style.transition='opacity .1s';
+      div.style.opacity='1';
+    }, delay);
+    delay += (line.t === "" ? 60 : 160 + Math.random()*90);
+  });
+  setTimeout(()=>{
+    let pct = 0;
+    const iv = setInterval(()=>{
+      pct += 4 + Math.random()*8;
+      if(pct>=100){pct=100; clearInterval(iv); setTimeout(finishBoot,300);}
+      bootBar.style.width = pct+'%';
+    },60);
+  }, delay*0.6);
+}
+runBoot();
+document.getElementById('boot-skip').addEventListener('click', finishBoot);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') finishBoot(); });
+setTimeout(finishBoot, 6500); // safety fallback
+
+/* ============ LIVE CLOCK ============ */
+function tickClock(){
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+tickClock();
+setInterval(tickClock,1000);
+
+/* ============ HERO TYPING TERMINAL ============ */
+const typedText = `> NAME........... Chandhirakumar T
+> ROLE........... Software QA Engineer (Manual & API)
+> LOCATION....... Sivakasi, Tamil Nadu, IN
+> FOCUS.......... Healthcare IT / EHR / FHIR R4
+> STATUS......... Available for opportunities_`;
+function startTyping(){
+  const out = document.getElementById('typed-out');
+  let i = 0;
+  function step(){
+    if(i <= typedText.length){
+      out.textContent = typedText.slice(0,i);
+      i++;
+      setTimeout(step, 14);
+    }
+  }
+  step();
+}
+
+/* ============ SCROLL REVEAL ============ */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+},{threshold:0.15});
+revealEls.forEach(el=>io.observe(el));
+
+/* ============ SKILL BARS ANIMATE ON VIEW ============ */
+const skillGrid = document.querySelector('.skills-grid');
+const skillIo = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      document.querySelectorAll('.skill-bar-fill').forEach(bar=>{
+        bar.style.width = bar.dataset.fill + '%';
+      });
+      skillIo.disconnect();
+    }
+  });
+},{threshold:0.2});
+if(skillGrid) skillIo.observe(skillGrid);
+
+/* ============ CONTACT TERMINAL LOGIC ============ */
+const termLog = document.getElementById('term-log');
+const termInput = document.getElementById('term-input');
+
+function printLine(html, cls){
+  const d = document.createElement('div');
+  if(cls) d.className = cls;
+  d.innerHTML = html;
+  termLog.appendChild(d);
+  termLog.scrollTop = termLog.scrollHeight;
+}
+
+const commands = {
+  help: () => `Available commands:<br>&nbsp;&nbsp;whoami · contact · skills · location · education · clear · sudo hire-me`,
+  whoami: () => `Chandhirakumar T — Software QA Engineer, 4 yrs Healthcare IT (Manual + API + FHIR R4).`,
+  contact: () => `EMAIL: chandhirakumar220@gmail.com &nbsp;|&nbsp; PHONE: 8807661636 &nbsp;|&nbsp; LINKEDIN: linkedin.com/in/chandru123`,
+  location: () => `Currently based in Sivakasi, Tamil Nadu 626131, India.`,
+  skills: () => `Manual Testing · API Testing (Postman) · HL7 FHIR R4 · US Core · HIPAA · Selenium WebDriver · JIRA`,
+  education: () => `BCA, Computer Programming — Sri Kaliswari College (2016)`,
+  clear: () => { termLog.innerHTML=''; return null; },
+  "sudo hire-me": () => `[sudo] permission granted ✔ — Redirecting to mailto:chandhirakumar220@gmail.com ...`,
+};
+
+function handleCommand(raw){
+  const cmd = raw.trim();
+  if(cmd === '') return;
+  printLine(cmd, 'term-cmd-echo');
+  const key = cmd.toLowerCase();
+  if(commands.hasOwnProperty(key)){
+    const result = commands[key]();
+    if(result) printLine(result, 'term-out');
+    if(key === 'sudo hire-me'){
+      setTimeout(()=>{ window.location.href = 'mailto:chandhirakumar220@gmail.com'; }, 900);
+    }
+  } else {
+    printLine(`command not found: ${cmd} — type <b style="color:var(--cyan)">help</b>`, 'term-out');
+  }
+}
+
+termInput.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter'){
+    handleCommand(termInput.value);
+    termInput.value = '';
+  }
+});
+
+/* click anywhere on contact terminal focuses input */
+document.getElementById('contact-term').addEventListener('click', ()=> termInput.focus());
+
+/* smooth nav active state (simple) */
+document.querySelectorAll('.nav-links a').forEach(link=>{
+  link.addEventListener('click', ()=> document.querySelector('.nav-links').classList.remove('mobile-open'));
+});
+</script>
+
+</body>
+</html>
